@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>V2T Real-time Speech to Text</title>
+    <style>
+        /* CSS for the look and feel (MODIFIED BACKGROUND) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FFFFFF; /* Outer layer background to White */
+            color: #1c1c1c; /* Text color to Black for visibility on white background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #4682B4; /* Steel Blue container for contrast */
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .lightning-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        /* Accent color: Original Purple-Blue */
+        .lightning-icon {
+            color: #6c5ce7; 
+            font-size: 2.5em; 
+        }
+
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            color: #ffffff; /* Keep headers white for contrast on blue container */
+        }
+
+        p {
+            color: #cccccc;
+            margin-bottom: 20px;
+        }
+
+        /* Wrapper for Text Box and Clear Button */
+        .text-area-wrapper {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        /* Transcription Box Styling */
+        #transcribed-text {
+            /* Keeping text box background dark for contrast */
+            background-color: #1a1a2e; 
+            color: #ffffff;
+            border: 1px solid #4a4a70;
+            padding: 15px;
+            min-height: 100px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            text-align: left;
+            font-size: 1em;
+            overflow-y: auto;
+            margin: 0; 
+        }
+
+        /* Clear Button Styling */
+        .clear-button {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            color: #cccccc;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px;
+            line-height: 1;
+            opacity: 0.7;
+            transition: opacity 0.2s, color 0.2s;
+        }
+
+        .clear-button:hover {
+            opacity: 1;
+            color: #ffffff;
+        }
+
+        /* Microphone Button Styling (Original Purple-Blue Accent) */
+        .mic-button {
+            background-color: #6c5ce7; 
+            color: #ffffff; 
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 2.5em;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .mic-button:hover {
+            background-color: #5d4ae7;
+        }
+
+        .mic-button:active {
+            transform: scale(0.98);
+        }
+
+        .listening {
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Keyframes for pulse animation (Original Purple-Blue Accent) */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.7); } 
+            70% { box-shadow: 0 0 0 20px rgba(108, 92, 231, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0); }
+        }
+        
+        /* Language Selector Styling */
+        select {
+            padding: 8px 12px;
+            border-radius: 5px;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            border: 1px solid #4a4a70;
+            margin-top: 30px;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            min-width: 150px;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-24.8%200L146.2%20205.3%2030.8%2069.4a17.6%2017.6%200%200%200-24.8%2024.8l129%20129c6.5%206.5%2014.8%209.7%2023.2%209.7s16.7-3.2%2023.2-9.7l129-129c6.5-6.5%209.7-14.8%209.7-23.2s-3.2-16.7-9.7-23.2z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 10px top 50%;
+            background-size: 10px auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="lightning-icon">🤖</div> 
+        <h1>V2T</h1>
+        <h1>Real-time Speech to Text</h1>
+        <p>Click the microphone and start speaking. Your words will be transcribed live.</p>
+
+        <div class="text-area-wrapper">
+            <div id="transcribed-text">Your transcribed text will appear here...</div>
+            <span id="clear-text-button" class="clear-button" title="Clear Text">&times;</span>
+        </div>
+
+        <button class="mic-button" id="mic-button" aria-label="Start recording">
+            🎤
+        </button>
+        <p>Click the microphone to start.</p>
+        
+       <div>
+    <label for="language-select">Target Language:</label><br>
+    <select id="language-select">
+        <option value="en-US" selected>English</option>
+        <option value="hi-IN">हिन्दी</option> 
+        <option value="ta-IN">தமிழ்</option>
+        <option value="te-IN">తెలుగు</option>
+        
+        <option value="kn-IN">ಕನ್ನಡ</option>
+        
+        
+    </select>
+</div>
+    </div>
+
+    <script>
+        // Check for Web Speech API support
+        if (!('webkitSpeechRecognition' in window)) {
+            document.getElementById('transcribed-text').innerText = "❌ Web Speech API not supported. Use Google Chrome.";
+            document.getElementById('mic-button').disabled = true;
+        } else {
+            const micButton = document.getElementById('mic-button');
+            const transcribedText = document.getElementById('transcribed-text');
+            const langSelect = document.getElementById('language-select');
+            const clearButton = document.getElementById('clear-text-button');
+
+            // Initialize the Speech Recognition object
+            const recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            
+            let isListening = false;
+            // FIXED: finalTranscript is now initialized as an empty string
+            let finalTranscript = ''; 
+
+            // --- Function to Reset Text ---
+            function clearTranscription() {
+                finalTranscript = '';
+                transcribedText.innerText = 'Your transcribed text will appear here...';
+            }
+            
+            // --- Event Handlers ---
+            
+            // Clear button functionality
+            clearButton.onclick = clearTranscription;
+
+
+            recognition.onstart = function() {
+                isListening = true;
+                micButton.classList.add('listening');
+                transcribedText.style.backgroundColor = '#4a4a70';
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                micButton.classList.remove('listening');
+                transcribedText.style.backgroundColor = '#1a1a2e';
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event);
+                transcribedText.innerText = `Error: ${event.error}. Click mic to try again.`;
+                isListening = false;
+                micButton.classList.remove('listening');
+                transcribedText.style.backgroundColor = '#1a1a2e';
+            };
+
+            recognition.onresult = function(event) {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + '.\n';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                transcribedText.innerText = finalTranscript + interimTranscript;
+            };
+
+            // --- User Actions ---
+
+            micButton.onclick = function() {
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    // Start fresh only if the text box still has the default message
+                    if (transcribedText.innerText.includes('Your transcribed text will appear here...')) {
+                        clearTranscription(); // Clear the default placeholder
+                    }
+                    transcribedText.innerText = 'Listening...';
+                    recognition.lang = langSelect.value;
+                    recognition.start();
+                }
+            };
+            
+            langSelect.onchange = function() {
+                if (isListening) {
+                    recognition.stop();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
